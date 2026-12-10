@@ -1,0 +1,633 @@
+/* Redesigned hero for /contoh-foto-video/[slug] with darker studio wave and MP4-inspired expandable portfolio cards. */
+
+.heroSection {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(114px, 11vw, 148px) var(--px) clamp(56px, 7vw, 88px);
+  background: #0D0D0D;
+  color: #ffffff;
+}
+
+.backdropLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdropCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.backdropScrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 88% 76% at 50% 42%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.56) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(17, 17, 17, 0.48) 100%);
+}
+
+.heroContainer {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1440px);
+  margin-inline: auto;
+}
+
+.heroTopUtility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  width: 100%;
+  margin-bottom: clamp(20px, 2.8vw, 34px);
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #FFBB6E;
+  font: 500 13px/1.4 'DM Sans', sans-serif;
+}
+
+.breadcrumb a {
+  color: #F5F5F4;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.breadcrumb a:hover {
+  color: #ffffff;
+}
+
+.breadcrumbCurrent {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(30px, 4.5vw, 68px);
+}
+
+.heroEditorial {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: #FFBB6E;
+  font: 700 11px/1.3 'DM Sans', sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.heroTitle {
+  max-width: 12ch;
+  margin: 0;
+  color: #ffffff;
+  font: 600 clamp(2.5rem, 5.2vw, 4.75rem) / 0.98 'Space Grotesk', sans-serif;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.heroTitleAccent {
+  color: #FFBB6E;
+}
+
+.heroSummary {
+  max-width: 44ch;
+  margin: 20px 0 24px;
+  color: #F5F5F4;
+  font: 400 clamp(15px, 1.3vw, 18px) / 1.65 'DM Sans', sans-serif;
+}
+
+.referenceSyncNotice {
+  margin: 0 0 20px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid rgba(255, 187, 110, 0.52);
+  color: #FFD8AD;
+  font: 500 13px/1.45 'DM Sans', sans-serif;
+}
+
+.referenceSyncNoticeActive {
+  border-left-color: #D2691E;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 30px;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 1px solid #D2691E;
+  border-radius: 999px;
+  background: #D2691E;
+  color: #000000;
+  font: 700 13px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btnPrimary:hover {
+  border-color: #FFBB6E;
+  background: #FFBB6E;
+  color: #000000;
+}
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 187, 110, 0.36);
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.65);
+  color: #ffffff;
+  font: 600 13px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btnSecondary:hover {
+  border-color: #ffffff;
+  background: rgba(32, 32, 32, 0.9);
+  color: #ffffff;
+}
+
+.factsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 600px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 187, 110, 0.2);
+}
+
+.factItem {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.factItem span {
+  color: #FFBB6E;
+  font: 700 11px/1.3 'DM Sans', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.factItem strong {
+  color: #ffffff;
+  font: 600 clamp(13px, 1.15vw, 15px) / 1.4 'DM Sans', sans-serif;
+}
+
+/* MP4-Inspired Portfolio Card Exhibition Deck */
+.showcaseStage {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.showcaseDeckGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+  padding-bottom: 14px;
+}
+
+.mp4Card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 416px;
+  overflow: hidden;
+  border: 1px solid rgba(243, 238, 230, 0.24);
+  border-radius: 14px;
+  background: #F5F5F4;
+  color: #111111;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+  isolation: isolate;
+}
+
+.mp4CardOffset {
+  transform: translateY(14px);
+}
+
+.mp4MediaBox {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 57%;
+  overflow: hidden;
+  background: #171717;
+  transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mp4MediaImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mp4MistVeil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(243, 238, 230, 0.88) 0%,
+    rgba(243, 238, 230, 0.18) 38%,
+    rgba(243, 238, 230, 0.44) 58%,
+    rgba(243, 238, 230, 0.94) 84%,
+    #F5F5F4 100%
+  );
+  transition: opacity 0.34s ease;
+}
+
+.mp4ErrorBox {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  text-align: center;
+  background: #171717;
+  color: #F5F5F4;
+}
+
+.mp4ErrorBox p {
+  margin: 0;
+  font: 500 12px/1.45 'DM Sans', sans-serif;
+}
+
+.mp4RetryBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #FFBB6E;
+  border-radius: 999px;
+  background: #202020;
+  color: #ffffff;
+  font: 600 12px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.mp4TopBar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: auto;
+  padding: 12px 14px 8px 10px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mp4HeartBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  border-radius: 999px;
+  background: rgba(243, 238, 230, 0.72);
+  color: #111111;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.mp4HeartBtn:hover {
+  border-color: rgba(17, 17, 17, 0.3);
+  background: rgba(243, 238, 230, 0.92);
+}
+
+.mp4HeartBtnSaved {
+  color: #9B3C00;
+}
+
+.mp4SpecBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 54px);
+  min-height: 30px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(243, 238, 230, 0.84);
+  color: #111111;
+  font: 600 12px/1.2 'DM Sans', sans-serif;
+}
+
+.mp4SpecBadge span {
+  overflow-wrap: anywhere;
+}
+
+.mp4Body {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  min-height: 43%;
+  align-content: start;
+  padding: 20px 22px 22px;
+  background: transparent;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mp4Tag {
+  margin: 0;
+  color: #9B3C00;
+  font: 700 11px/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mp4Card h2.mp4Title {
+  margin: 0;
+  color: #111111;
+  font: 600 clamp(1.15rem, 1.45vw, 1.42rem) / 1.24 'Space Grotesk', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.mp4Card .mp4Byline {
+  margin: 2px 0 0;
+  color: #525252;
+  font: 500 13px/1.4 'DM Sans', sans-serif;
+}
+
+.mp4AuthorHighlight {
+  color: #9B3C00;
+  font-weight: 700;
+}
+
+/* Signature MP4 Expand Trigger: Mouse Hover, Keyboard Focus, or Explicit Full-Card Toggle */
+.mp4Card:hover .mp4MediaBox,
+.mp4Card:focus-within .mp4MediaBox,
+.mp4CardExpanded .mp4MediaBox {
+  height: 100%;
+}
+
+.mp4Card:hover .mp4MediaImg,
+.mp4Card:focus-within .mp4MediaImg,
+.mp4CardExpanded .mp4MediaImg {
+  transform: scale(1.06);
+}
+
+.mp4Card:hover .mp4MistVeil,
+.mp4Card:focus-within .mp4MistVeil,
+.mp4CardExpanded .mp4MistVeil {
+  opacity: 1;
+}
+
+.mp4Card:hover .mp4TopBar,
+.mp4Card:focus-within .mp4TopBar,
+.mp4CardExpanded .mp4TopBar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mp4Card:hover .mp4Body,
+.mp4Card:focus-within .mp4Body,
+.mp4CardExpanded .mp4Body {
+  transform: translateY(-4px);
+}
+
+/* Showcase Deck Controls */
+.deckToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 187, 110, 0.24);
+  border-radius: 14px;
+  background: rgba(17, 17, 17, 0.86);
+}
+
+.deckPagerGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.deckPagerBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 187, 110, 0.28);
+  border-radius: 999px;
+  background: #171717;
+  color: #F5F5F4;
+  font: 600 12px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.deckPagerBtn:hover {
+  border-color: #FFBB6E;
+  background: #202020;
+  color: #ffffff;
+}
+
+.deckPagerBtnActive {
+  border-color: #FFBB6E;
+  background: #FFBB6E;
+  color: #111111;
+}
+
+.deckPagerBtnActive:hover {
+  background: #ffffff;
+  color: #111111;
+}
+
+.previewToggleBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 187, 110, 0.34);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font: 600 12px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.previewToggleBtn:hover {
+  border-color: #FFBB6E;
+  background: rgba(255, 187, 110, 0.16);
+}
+
+.previewToggleBtnActive {
+  border-color: #D2691E;
+  background: #D2691E;
+  color: #000000;
+  font-weight: 700;
+}
+
+.previewToggleBtnActive:hover {
+  border-color: #FFBB6E;
+  background: #FFBB6E;
+  color: #000000;
+}
+
+/* Focus-visible outlines across hero and MP4 cards */
+.heroSection :is(a, button):focus-visible {
+  outline: 2px solid #FFBB6E;
+  outline-offset: 2px;
+}
+
+.mp4Card :is(a, button):focus-visible {
+  outline: 2px solid #9B3C00;
+  outline-offset: 2px;
+}
+
+@media (hover: none), (max-width: 1024px) {
+  .mp4TopBar {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .heroTitle {
+    max-width: 16ch;
+  }
+
+  .showcaseDeckGrid {
+    padding-bottom: 0;
+  }
+
+  .mp4CardOffset {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroSection {
+    padding: 96px var(--px) 52px;
+  }
+
+  .heroTopUtility {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
+    width: 100%;
+  }
+
+  .factsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .factsGrid > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .showcaseDeckGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp4Card {
+    min-height: 356px;
+  }
+
+  .deckToolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .deckPagerBtn {
+    flex: 1 1 auto;
+  }
+
+  .previewToggleBtn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .factsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .factsGrid > div:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnPrimary,
+  .btnSecondary,
+  .mp4MediaBox,
+  .mp4MediaImg,
+  .mp4MistVeil,
+  .mp4TopBar,
+  .mp4Body,
+  .mp4HeartBtn,
+  .deckPagerBtn,
+  .previewToggleBtn {
+    transition: none;
+  }
+
+  .mp4Card:hover .mp4MediaImg,
+  .mp4Card:focus-within .mp4MediaImg,
+  .mp4CardExpanded .mp4MediaImg {
+    transform: none;
+  }
+
+  .mp4Card:hover .mp4Body,
+  .mp4Card:focus-within .mp4Body,
+  .mp4CardExpanded .mp4Body {
+    transform: none;
+  }
+}

@@ -17,11 +17,11 @@ uniform vec2  u_pointer;
 uniform float u_scale;
 uniform float u_intensity;
 
-// Deep plum field with a soft lavender and pink pointer glow.
-vec3 col0 = vec3(0.043, 0.063, 0.086); // #0B1016
-vec3 col1 = vec3(0.090, 0.149, 0.220); // #172638
-vec3 col2 = vec3(0.953, 0.929, 0.961); // #F3EDF5
-vec3 col3 = vec3(0.475, 0.318, 0.553); // #79518D
+// Neutral charcoal field with a burnt sienna and golden amber pointer glow.
+vec3 col0 = vec3(0.067, 0.067, 0.067); // #111111
+vec3 col1 = vec3(0.090, 0.090, 0.090); // #171717
+vec3 col2 = vec3(0.918, 0.573, 0.278); // #EA9247
+vec3 col3 = vec3(0.608, 0.235, 0.000); // #9B3C00
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
