@@ -2,6 +2,12 @@ import { productionServices } from '../app/layanan/services'
 import { priceCategories } from '../app/harga/packages'
 import { workSamples } from '../app/contoh-foto-video/samples'
 import type { CmsContent } from './cms-types'
+import {
+  DEFAULT_BRAND_LOGO_URL,
+  DEFAULT_CTA_BG_URL,
+  DEFAULT_HERO_BG_URL,
+  studioMediaUrl,
+} from './supabase/media'
 
 export const defaultCmsContent: CmsContent = {
   updatedAt: null,
@@ -9,8 +15,9 @@ export const defaultCmsContent: CmsContent = {
     whatsappNumber: '6285600604388',
     instagramHandle: '@NORTH.PRODUCTION',
     instagramUrl: 'https://www.instagram.com/north.production/',
-    locationLabel: 'Yogyakarta · Indonesia',
+    locationLabel: 'Sleman · Yogyakarta',
     copyrightText: '© 2025 PT Jogja Creative Production',
+    logoUrl: DEFAULT_BRAND_LOGO_URL,
   },
   hero: {
     eyebrow: 'PHOTO & VIDEO PRODUCTION · YOGYAKARTA',
@@ -21,6 +28,7 @@ export const defaultCmsContent: CmsContent = {
       'Layanan produksi foto dan video profesional untuk brand, perusahaan, hotel, dan event di Yogyakarta dan seluruh Indonesia.',
     primaryCtaLabel: 'Lihat Layanan',
     secondaryCtaLabel: 'Mulai Proyek',
+    backgroundImage: DEFAULT_HERO_BG_URL,
     marqueeItems: [
       'VISUAL STORIES, MADE FOR EVERY BRAND',
       '✳',
@@ -62,6 +70,7 @@ export const defaultCmsContent: CmsContent = {
     description:
       'Ceritakan kebutuhan visual Anda kepada kami. Tim North Production siap merancang solusi kreatif untuk brand, bisnis, atau event Anda.',
     buttonLabel: 'Mulai Percakapan',
+    backgroundImage: DEFAULT_CTA_BG_URL,
   },
   works: [
     {
@@ -111,46 +120,46 @@ export const defaultCmsContent: CmsContent = {
   socialGallery: [
     {
       shortcode: 'DQd7UgJk8ea',
-      image: '/social/DQd7UgJk8ea.webp',
+      image: studioMediaUrl('social/DQd7UgJk8ea.webp'),
       alt: 'Dokumentasi acara dan kebersamaan tim North Production',
       caption: 'Momen kebersamaan tim North Production dalam sebuah acara.',
     },
     {
       shortcode: 'DQycrvHk1XJ',
-      image: '/social/DQycrvHk1XJ.webp',
+      image: studioMediaUrl('social/DQycrvHk1XJ.webp'),
       alt: 'Keluarga berfoto bersama pada upacara pengukuhan guru besar UGM',
       caption: 'Hari istimewa dalam pengukuhan Guru Besar Universitas Gadjah Mada.',
     },
     {
       shortcode: 'DQydjeAk6e5',
-      image: '/social/DQydjeAk6e5.webp',
+      image: studioMediaUrl('social/DQydjeAk6e5.webp'),
       alt: 'Para guru besar UGM berfoto bersama setelah upacara pengukuhan',
       caption: 'Mengabadikan suasana khidmat dan kebanggaan di Universitas Gadjah Mada.',
     },
     {
       shortcode: 'DQYMdZIk7dD',
-      image: '/social/DQYMdZIk7dD.webp',
+      image: studioMediaUrl('social/DQYMdZIk7dD.webp'),
       alt: 'Momen wisuda bersama keluarga dan lulusan UGM',
       caption: 'Cerita di balik toga, senyum keluarga, dan perjalanan panjang yang akhirnya sampai di sini.',
     },
     {
       shortcode: 'DQk5X_RgjM4',
-      image: '/social/DQk5X_RgjM4.webp',
-      video: '/social/DQk5X_RgjM4.mp4',
+      image: studioMediaUrl('social/DQk5X_RgjM4.webp'),
+      video: studioMediaUrl('social/DQk5X_RgjM4.mp4'),
       alt: 'Komunitas mengikuti kegiatan yoga bersama di ruang terbuka',
       caption: 'Bergerak dan bernapas bersama dalam kegiatan Komunitas Ayo Yoga.',
     },
     {
       shortcode: 'DQf-uuYgvBL',
-      image: '/social/DQf-uuYgvBL.webp',
-      video: '/social/DQf-uuYgvBL.mp4',
+      image: studioMediaUrl('social/DQf-uuYgvBL.webp'),
+      video: studioMediaUrl('social/DQf-uuYgvBL.mp4'),
       alt: 'Promosi Villa Laria di kawasan Parangtritis, Yogyakarta',
       caption: 'Suasana tenang dan hamparan hijau di Villa Laria, Parangtritis, Yogyakarta.',
     },
     {
       shortcode: 'ClBFxaIAgmv',
-      image: '/social/ClBFxaIAgmv.webp',
-      video: '/social/ClBFxaIAgmv.mp4',
+      image: studioMediaUrl('social/ClBFxaIAgmv.webp'),
+      video: studioMediaUrl('social/ClBFxaIAgmv.mp4'),
       alt: 'Suasana adegan film pendek di sebuah ruangan klasik',
       caption: 'Sepotong suasana dari produksi film pendek bersama North Production.',
     },

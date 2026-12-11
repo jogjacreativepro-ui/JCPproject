@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
+import { DEFAULT_BRAND_LOGO_URL } from '../../../lib/supabase/media'
 import { AlertIcon, EyeIcon, EyeOffIcon } from './AdminIcons'
 
 type AdminLoginProps = {
@@ -52,7 +53,7 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
           <div className="np-admin-brand-mark">
             <img
               className="np-admin-brand-logo"
-              src="/north-production-logo.png"
+              src={DEFAULT_BRAND_LOGO_URL}
               alt="Logo North Production"
               width={52}
               height={38}
@@ -63,7 +64,7 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
           <div className="np-admin-login-copy">
             <h1>Panel pengelola konten North Production.</h1>
             <p>
-              Atur karya pilihan, layanan produksi, daftar harga, contoh portofolio, galeri Instagram, dan kontak WhatsApp dari satu meja kerja editorial.
+              Atur beranda studio, layanan produksi, daftar harga, contoh portofolio, galeri Instagram, dan kontak WhatsApp dari satu meja kerja editorial.
             </p>
           </div>
 

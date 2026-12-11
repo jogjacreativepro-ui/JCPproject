@@ -8,6 +8,7 @@ import { productionServices, type ProductionService } from '../layanan/services'
 import { priceCategories, type PriceCategory } from '../harga/packages'
 import { workSamples, type WorkSample } from '../contoh-foto-video/samples'
 import { whatsappLink } from '../contact'
+import { DEFAULT_BRAND_LOGO_URL } from '../../lib/supabase/media'
 
 type SiteHeaderProps = {
   variant?: 'default' | 'editorial' | 'dark-glass'
@@ -15,6 +16,7 @@ type SiteHeaderProps = {
   categories?: PriceCategory[]
   samples?: WorkSample[]
   whatsappNumber?: string
+  logoUrl?: string
 }
 
 function ChevronDown() {
@@ -27,6 +29,7 @@ export default function SiteHeader({
   categories = priceCategories,
   samples = workSamples,
   whatsappNumber,
+  logoUrl,
 }: SiteHeaderProps) {
   const dropdowns = [
     {
@@ -152,7 +155,7 @@ export default function SiteHeader({
   return <>
     <header className={`np-nav${scrolled ? ' is-scrolled' : ''}${variant === 'editorial' ? ' is-editorial' : ''}${variant === 'dark-glass' ? ' is-dark-glass' : ''}`}>
       <Link href="/" className="nav-brand" aria-label="North Production, ke beranda">
-        <img className="nav-brand-logo" src="/north-production-logo.png" alt="" />
+        <img className="nav-brand-logo" src={logoUrl || DEFAULT_BRAND_LOGO_URL} alt="" />
         <span className="nav-brand-title">NORTH PRODUCTION</span>
       </Link>
 

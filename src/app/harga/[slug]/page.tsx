@@ -34,13 +34,13 @@ export default async function PricePage({ params }: PricePageProps) {
       categories={content.priceCategories}
       samples={content.workSamples}
       whatsappNumber={content.contact.whatsappNumber}
+      logoUrl={content.contact.logoUrl}
     />
     <main id="main" className="service-detail-page price-detail-page reference-page">
       <PriceDetailExperience
         key={category.slug}
         category={category}
         categoryIndex={categoryIndex}
-        allCategories={content.priceCategories}
         whatsappNumber={content.contact.whatsappNumber}
       />
     </main>

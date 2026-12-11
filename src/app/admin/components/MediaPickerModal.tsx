@@ -143,7 +143,7 @@ export default function MediaPickerModal({
                 id="media-search-input"
                 type="search"
                 className="np-admin-input"
-                placeholder="Cari file di /social, /references, atau Storage..."
+                placeholder="Cari file di Supabase Storage..."
                 value={search}
                 onChange={event => setSearch(event.target.value)}
               />
@@ -216,7 +216,7 @@ export default function MediaPickerModal({
               <p>
                 {search.trim()
                   ? `Tidak ada file dengan kata kunci "${search.trim()}" di pustaka studio.`
-                  : 'Belum ada file media di folder publik studio.'}
+                  : 'Belum ada file media di Supabase Storage.'}
               </p>
               {search.trim() && (
                 <button
@@ -257,7 +257,7 @@ export default function MediaPickerModal({
                     <div className="np-admin-asset-meta">
                       <strong>{asset.name}</strong>
                       <span>
-                        {asset.folder === 'root' ? '/public' : `/${asset.folder}`} · {asset.kind === 'video' ? 'Video' : 'Foto'}
+                        {asset.folder} · {asset.kind === 'video' ? 'Video' : 'Foto'}
                       </span>
                     </div>
                   </button>

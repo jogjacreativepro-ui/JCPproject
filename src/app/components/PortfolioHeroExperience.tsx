@@ -152,8 +152,8 @@ export default function PortfolioHeroExperience({
               >
                 Diskusikan proyek serupa
               </a>
-              <a className={styles.btnSecondary} href="#pendekatan-visual">
-                Lihat pendekatan <span aria-hidden="true">↓</span>
+              <a className={styles.btnSecondary} href="#contoh-karya">
+                Lihat contoh karya
               </a>
             </div>
 

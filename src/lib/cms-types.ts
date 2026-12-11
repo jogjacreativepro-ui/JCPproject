@@ -31,7 +31,8 @@ export type HeroContent = {
   titleTail: string
   description: string
   primaryCtaLabel: string
-  secondaryCtaLabel: string
+  secondaryCtaLabel?: string
+  backgroundImage?: string
   marqueeItems: string[]
 }
 
@@ -40,7 +41,7 @@ export type AboutContent = {
   titleLineOne: string
   titleLineTwo: string
   intro: string
-  linkLabel: string
+  linkLabel?: string
   principles: AboutPrinciple[]
 }
 
@@ -50,14 +51,16 @@ export type CtaBandContent = {
   headingEmphasis: string
   description: string
   buttonLabel: string
+  backgroundImage?: string
 }
 
 export type ContactSettings = {
   whatsappNumber: string
   instagramHandle: string
   instagramUrl: string
-  locationLabel: string
-  copyrightText: string
+  locationLabel?: string
+  copyrightText?: string
+  logoUrl?: string
 }
 
 export type CmsContent = {

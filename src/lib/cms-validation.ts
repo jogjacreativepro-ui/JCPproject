@@ -1,9 +1,10 @@
 import type { WorkSample } from '../app/contoh-foto-video/samples'
 import type { PriceCategory } from '../app/harga/packages'
 import type { ProductionService } from '../app/layanan/services'
-import type { CmsContent, SelectedWorkItem, SocialPostItem } from './cms-types'
+import type { CmsContent, SocialPostItem } from './cms-types'
+import { DEFAULT_CTA_BG_URL, DEFAULT_HERO_BG_URL } from './supabase/media'
 
-export type AdminSectionId = 'home' | 'works' | 'services' | 'pricing' | 'samples' | 'social' | 'contact'
+export type AdminSectionId = 'home' | 'services' | 'pricing' | 'samples' | 'social' | 'contact'
 
 export type FieldErrors = Record<string, string>
 
@@ -42,33 +43,6 @@ export function generateUniqueKey(basePrefix: string, existingKeys: string[], su
   return candidate
 }
 
-export function validateWorkItem(
-  item: SelectedWorkItem,
-  allWorks: SelectedWorkItem[],
-  index: number,
-): FieldErrors {
-  const errors: FieldErrors = {}
-  if (isBlank(item.src)) {
-    errors.src = 'URL atau path gambar karya wajib diisi.'
-  }
-  if (isBlank(item.title)) {
-    errors.title = 'Judul karya wajib diisi.'
-  }
-  if (isBlank(item.type)) {
-    errors.type = 'Kategori produksi wajib diisi.'
-  }
-  const trimmedId = item.id.trim()
-  if (!trimmedId) {
-    errors.id = 'ID CSS / Anchor wajib diisi.'
-  } else if (allWorks.some((other, otherIndex) => otherIndex !== index && other.id.trim() === trimmedId)) {
-    errors.id = `ID "${trimmedId}" sudah digunakan oleh karya lain.`
-  }
-  if (isBlank(item.alt)) {
-    errors.alt = 'Teks alternatif gambar (alt) wajib diisi.'
-  }
-  return errors
-}
-
 export function validateSocialPost(
   post: SocialPostItem,
   allPosts: SocialPostItem[],
@@ -91,17 +65,6 @@ export function validateSocialPost(
   }
   if (isBlank(post.caption)) {
     errors.caption = 'Caption postingan wajib diisi.'
-  }
-  return errors
-}
-
-export function validateServiceStep(step: ProductionService['timeline'][number]): FieldErrors {
-  const errors: FieldErrors = {}
-  if (isBlank(step.title)) {
-    errors.title = 'Judul tahap wajib diisi.'
-  }
-  if (isBlank(step.description)) {
-    errors.description = 'Deskripsi tahap wajib diisi.'
   }
   return errors
 }
@@ -192,8 +155,8 @@ export function validateCmsContentPayload(content: CmsContent): CmsValidationIss
   if (isBlank(content.hero.primaryCtaLabel)) {
     push('home', 'Hero · Tombol utama', 'Label tombol utama hero wajib diisi.')
   }
-  if (isBlank(content.hero.secondaryCtaLabel)) {
-    push('home', 'Hero · Tombol WhatsApp', 'Label tombol WhatsApp hero wajib diisi.')
+  if (isBlank(content.hero.backgroundImage)) {
+    push('home', 'Hero · Foto latar', 'Foto latar utama hero wajib diisi.')
   }
   content.hero.marqueeItems.forEach((item, index) => {
     if (isBlank(item)) {
@@ -203,9 +166,6 @@ export function validateCmsContentPayload(content: CmsContent): CmsValidationIss
 
   if (isBlank(content.about.eyebrow)) {
     push('home', 'Tentang Kami · Label bagian', 'Label bagian Tentang Kami wajib diisi.')
-  }
-  if (isBlank(content.about.linkLabel)) {
-    push('home', 'Tentang Kami · Tombol ajakan', 'Label tombol ajakan Tentang Kami wajib diisi.')
   }
   if (isBlank(content.about.titleLineOne) || isBlank(content.about.titleLineTwo)) {
     push('home', 'Tentang Kami · Judul', 'Judul baris pertama dan kedua Tentang Kami wajib diisi.')
@@ -237,16 +197,11 @@ export function validateCmsContentPayload(content: CmsContent): CmsValidationIss
   if (isBlank(content.ctaBand.description)) {
     push('home', 'Ajakan Kolaborasi · Deskripsi', 'Deskripsi CTA wajib diisi.')
   }
+  if (isBlank(content.ctaBand.backgroundImage)) {
+    push('home', 'Ajakan Kolaborasi · Foto latar', 'Foto latar pita kolaborasi wajib diisi.')
+  }
 
-  // 02 Karya Pilihan
-  content.works.forEach((work, index) => {
-    const errors = validateWorkItem(work, content.works, index)
-    Object.values(errors).forEach(message => {
-      push('works', `Karya Pilihan #${index + 1}`, message)
-    })
-  })
-
-  // 03 Layanan Produksi
+  // 02 Layanan Produksi
   const serviceSlugs = new Set<string>()
   content.services.forEach((service, sIndex) => {
     const prefix = `Layanan "${service.name.trim() || `#${sIndex + 1}`}"`
@@ -274,15 +229,9 @@ export function validateCmsContentPayload(content: CmsContent): CmsValidationIss
         push('services', `${prefix} · Cakupan #${scIndex + 1}`, `Cakupan #${scIndex + 1} pada ${prefix} wajib diisi.`)
       }
     })
-    service.timeline.forEach((step, tIndex) => {
-      const errors = validateServiceStep(step)
-      Object.values(errors).forEach(message => {
-        push('services', `${prefix} · Tahap 0${tIndex + 1}`, `${message} (${prefix}, Tahap 0${tIndex + 1})`)
-      })
-    })
   })
 
-  // 04 Daftar Harga
+  // 03 Daftar Harga
   const priceSlugs = new Set<string>()
   content.priceCategories.forEach((category, cIndex) => {
     const prefix = `Kategori Harga "${category.name.trim() || `#${cIndex + 1}`}"`
@@ -303,11 +252,6 @@ export function validateCmsContentPayload(content: CmsContent): CmsValidationIss
     if (isBlank(category.image)) push('pricing', `${prefix} · Gambar`, `Gambar kategori pada ${prefix} wajib diisi.`)
     if (isBlank(category.imageAlt)) push('pricing', `${prefix} · Alt gambar`, `Alt teks gambar pada ${prefix} wajib diisi.`)
 
-    category.facts.forEach((fact, fIndex) => {
-      if (isBlank(fact.label) || isBlank(fact.value)) {
-        push('pricing', `${prefix} · Fakta #${fIndex + 1}`, `Label dan nilai fakta #${fIndex + 1} pada ${prefix} wajib diisi.`)
-      }
-    })
     category.factors.forEach((factor, fIndex) => {
       const errors = validatePriceFactor(factor)
       Object.values(errors).forEach(message => {
@@ -343,11 +287,6 @@ export function validateCmsContentPayload(content: CmsContent): CmsValidationIss
     if (isBlank(sample.src)) push('samples', `${prefix} · Sampul`, `Foto sampul utama pada ${prefix} wajib diisi.`)
     if (isBlank(sample.alt)) push('samples', `${prefix} · Alt sampul`, `Alt teks sampul utama pada ${prefix} wajib diisi.`)
 
-    sample.facts.forEach((fact, fIndex) => {
-      if (isBlank(fact.label) || isBlank(fact.value)) {
-        push('samples', `${prefix} · Fakta #${fIndex + 1}`, `Label dan nilai fakta #${fIndex + 1} pada ${prefix} wajib diisi.`)
-      }
-    })
     sample.details.forEach((detail, dIndex) => {
       const errors = validateSampleDetail(detail)
       Object.values(errors).forEach(message => {
@@ -382,10 +321,7 @@ export function validateCmsContentPayload(content: CmsContent): CmsValidationIss
     push('contact', 'URL Instagram', 'URL Profil Instagram wajib diisi dengan tautan http:// atau https:// yang valid.')
   }
   if (isBlank(content.contact.locationLabel)) {
-    push('contact', 'Lokasi Studio', 'Lokasi studio di footer wajib diisi.')
-  }
-  if (isBlank(content.contact.copyrightText)) {
-    push('contact', 'Hak Cipta', 'Teks hak cipta footer wajib diisi.')
+    push('contact', 'Lokasi Studio', 'Label wilayah studio di bagian kolaborasi wajib diisi.')
   }
 
   return issues
@@ -397,10 +333,17 @@ export function normalizeCmsContentForSave(content: CmsContent): CmsContent {
     hero: {
       ...content.hero,
       titleLead: content.hero.titleLead.trimEnd(),
+      backgroundImage: content.hero.backgroundImage?.trim() || DEFAULT_HERO_BG_URL,
     },
     ctaBand: {
       ...content.ctaBand,
       headingPrefix: content.ctaBand.headingPrefix.trimEnd(),
+      backgroundImage: content.ctaBand.backgroundImage?.trim() || DEFAULT_CTA_BG_URL,
+    },
+    contact: {
+      ...content.contact,
+      locationLabel: content.contact.locationLabel?.trim() || 'Sleman · Yogyakarta',
+      logoUrl: content.contact.logoUrl?.trim() ? content.contact.logoUrl.trim() : undefined,
     },
     works: content.works.map((work, idx) => ({
       ...work,
@@ -417,6 +360,8 @@ export function normalizeCmsContentForSave(content: CmsContent): CmsContent {
       slug: category.slug.trim(),
       packages: category.packages.map(pkg => ({
         ...pkg,
+        price: pkg.price?.trim() ? pkg.price.trim() : undefined,
+        priceNote: pkg.priceNote?.trim() ? pkg.priceNote.trim() : undefined,
         badge: pkg.badge?.trim() ? pkg.badge.trim() : undefined,
         features: cleanNonEmptyLines(pkg.features),
       })),

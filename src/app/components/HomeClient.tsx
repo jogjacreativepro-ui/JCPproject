@@ -8,6 +8,7 @@ import SiteFooter from './SiteFooter'
 import { whatsappLink } from '../contact'
 import { STUDIO_ADDRESS, STUDIO_MAPS_EMBED_URL, STUDIO_MAPS_URL } from '../location'
 import type { CmsContent } from '../../lib/cms-types'
+import { DEFAULT_CTA_BG_URL, DEFAULT_HERO_BG_URL } from '../../lib/supabase/media'
 
 type HomeClientProps = {
   content: CmsContent
@@ -68,7 +69,7 @@ export default function HomeClient({ content }: HomeClientProps) {
     name: service.name,
     detail: service.summary,
     slug: service.slug,
-    image: service.image || '/hero-production-shoot.jpg',
+    image: service.image || DEFAULT_HERO_BG_URL,
     imageAlt: service.imageAlt || service.name,
   }))
   const socialGallery = content.socialGallery
@@ -161,6 +162,7 @@ export default function HomeClient({ content }: HomeClientProps) {
         categories={content.priceCategories}
         samples={content.workSamples}
         whatsappNumber={waNumber}
+        logoUrl={content.contact.logoUrl}
       />
 
       <div className="np-curtain-shell">
@@ -171,7 +173,7 @@ export default function HomeClient({ content }: HomeClientProps) {
           <section className="np-hero" id="top" aria-label="North Production hero">
             <img
               className="np-hero-background"
-              src="/hero-production-shoot.jpg"
+              src={content.hero.backgroundImage || DEFAULT_HERO_BG_URL}
               alt="Kru North Production sedang melakukan pengambilan gambar dengan kamera sinema di studio berdinding kayu cokelat"
               width={1376}
               height={768}
@@ -388,7 +390,7 @@ export default function HomeClient({ content }: HomeClientProps) {
             >
               <img
                 className="np-cta-bg-photo"
-                src="/collab-studio-bg.jpg"
+                src={content.ctaBand.backgroundImage || DEFAULT_CTA_BG_URL}
                 alt=""
                 width={1400}
                 height={788}
@@ -400,7 +402,7 @@ export default function HomeClient({ content }: HomeClientProps) {
             <div className="np-cta-topbar">
               <p className="np-cta-eyebrow">{content.ctaBand.eyebrow}</p>
               <span className="np-cta-brand-mark" aria-hidden="true">NORTH PRODUCTION</span>
-              <span className="np-cta-region">Sleman &middot; Yogyakarta</span>
+              <span className="np-cta-region">{content.contact.locationLabel || 'Sleman · Yogyakarta'}</span>
             </div>
 
             <div className="np-cta-middle">
@@ -451,7 +453,6 @@ export default function HomeClient({ content }: HomeClientProps) {
                 rel="noreferrer"
               >
                 <span className="np-cta-button-label">{content.ctaBand.buttonLabel}</span>
-                <span className="np-cta-button-icon" aria-hidden="true">{'→'}</span>
               </a>
             </div>
           </motion.div>

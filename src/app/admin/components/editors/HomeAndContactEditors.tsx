@@ -2,12 +2,20 @@
 
 import { useState } from 'react'
 import type { CmsContent } from '../../../../lib/cms-types'
+import { DEFAULT_BRAND_LOGO_URL, DEFAULT_CTA_BG_URL, DEFAULT_HERO_BG_URL } from '../../../../lib/supabase/media'
 import AdminTabs, { type AdminTabOption } from '../AdminTabs'
-import { ArrowDownIcon, ArrowUpIcon, ExternalLinkIcon, PlusIcon, TrashIcon } from '../AdminIcons'
+import { ArrowDownIcon, ArrowUpIcon, ExternalLinkIcon, ImageIcon, PlusIcon, TrashIcon } from '../AdminIcons'
+
+type MediaRequest = {
+  acceptVideo?: boolean
+  currentUrl?: string
+  onSelect: (url: string) => void
+}
 
 type HomeEditorProps = {
   content: CmsContent
   onChange: (next: CmsContent) => void
+  onPickMedia: (req: MediaRequest) => void
   onRequestDelete: (label: string, onConfirm: () => void, confirmLabel?: string) => void
   showValidation?: boolean
 }
@@ -15,6 +23,7 @@ type HomeEditorProps = {
 type ContactEditorProps = {
   content: CmsContent
   onChange: (next: CmsContent) => void
+  onPickMedia: (req: MediaRequest) => void
   showValidation?: boolean
 }
 
@@ -42,6 +51,7 @@ function isValidHttpUrl(value: string): boolean {
 export function HomeEditor({
   content,
   onChange,
+  onPickMedia,
   onRequestDelete,
   showValidation = false,
 }: HomeEditorProps) {
@@ -126,7 +136,47 @@ export function HomeEditor({
             )}
             <div className="np-admin-studio-preview-actions" aria-hidden="true">
               <span className="np-admin-preview-pill">{hero.primaryCtaLabel || 'Tombol utama'}</span>
-              <span className="np-admin-preview-outline">{hero.secondaryCtaLabel || 'Tombol WhatsApp'}</span>
+            </div>
+          </div>
+
+          <div className="np-admin-media-box">
+            <div className="np-admin-thumb">
+              <img
+                src={hero.backgroundImage || DEFAULT_HERO_BG_URL}
+                alt="Foto latar hero halaman utama"
+                width={296}
+                height={222}
+              />
+            </div>
+            <div className="np-admin-field">
+              <label htmlFor="hero-bg-image">Foto latar hero beranda *</label>
+              <input
+                id="hero-bg-image"
+                className="np-admin-input"
+                value={hero.backgroundImage ?? DEFAULT_HERO_BG_URL}
+                aria-invalid={showErr('hero-bg', isBlank(hero.backgroundImage ?? ''))}
+                onChange={event => updateHero({ backgroundImage: event.target.value })}
+                onBlur={() => markTouched('hero-bg')}
+              />
+              {showErr('hero-bg', isBlank(hero.backgroundImage ?? '')) && (
+                <p className="np-admin-field-error">Foto latar utama hero wajib diisi.</p>
+              )}
+              <div className="np-admin-media-actions">
+                <button
+                  type="button"
+                  className="np-admin-btn-secondary"
+                  onClick={() =>
+                    onPickMedia({
+                      acceptVideo: false,
+                      currentUrl: hero.backgroundImage || DEFAULT_HERO_BG_URL,
+                      onSelect: url => updateHero({ backgroundImage: url }),
+                    })
+                  }
+                >
+                  <ImageIcon />
+                  <span>Pilih / Unggah Foto</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -199,35 +249,19 @@ export function HomeEditor({
             )}
           </div>
 
-          <div className="np-admin-grid-2">
-            <div className="np-admin-field">
-              <label htmlFor="hero-cta-1">Tombol utama *</label>
-              <input
-                id="hero-cta-1"
-                className="np-admin-input"
-                value={hero.primaryCtaLabel}
-                aria-invalid={showErr('hero-cta-1', isBlank(hero.primaryCtaLabel))}
-                onChange={event => updateHero({ primaryCtaLabel: event.target.value })}
-                onBlur={() => markTouched('hero-cta-1')}
-              />
-              {showErr('hero-cta-1', isBlank(hero.primaryCtaLabel)) && (
-                <p className="np-admin-field-error">Label tombol utama wajib diisi.</p>
-              )}
-            </div>
-            <div className="np-admin-field">
-              <label htmlFor="hero-cta-2">Tombol WhatsApp *</label>
-              <input
-                id="hero-cta-2"
-                className="np-admin-input"
-                value={hero.secondaryCtaLabel}
-                aria-invalid={showErr('hero-cta-2', isBlank(hero.secondaryCtaLabel))}
-                onChange={event => updateHero({ secondaryCtaLabel: event.target.value })}
-                onBlur={() => markTouched('hero-cta-2')}
-              />
-              {showErr('hero-cta-2', isBlank(hero.secondaryCtaLabel)) && (
-                <p className="np-admin-field-error">Label tombol WhatsApp wajib diisi.</p>
-              )}
-            </div>
+          <div className="np-admin-field">
+            <label htmlFor="hero-cta-1">Tombol utama *</label>
+            <input
+              id="hero-cta-1"
+              className="np-admin-input"
+              value={hero.primaryCtaLabel}
+              aria-invalid={showErr('hero-cta-1', isBlank(hero.primaryCtaLabel))}
+              onChange={event => updateHero({ primaryCtaLabel: event.target.value })}
+              onBlur={() => markTouched('hero-cta-1')}
+            />
+            {showErr('hero-cta-1', isBlank(hero.primaryCtaLabel)) && (
+              <p className="np-admin-field-error">Label tombol utama wajib diisi.</p>
+            )}
           </div>
 
           <div className="np-adm-divider-block">
@@ -342,35 +376,19 @@ export function HomeEditor({
           aria-labelledby="home-tab-about"
           className="np-adm-tab-panel"
         >
-          <div className="np-admin-grid-2">
-            <div className="np-admin-field">
-              <label htmlFor="about-eyebrow">Label bagian *</label>
-              <input
-                id="about-eyebrow"
-                className="np-admin-input"
-                value={about.eyebrow}
-                aria-invalid={showErr('about-eyebrow', isBlank(about.eyebrow))}
-                onChange={event => updateAbout({ eyebrow: event.target.value })}
-                onBlur={() => markTouched('about-eyebrow')}
-              />
-              {showErr('about-eyebrow', isBlank(about.eyebrow)) && (
-                <p className="np-admin-field-error">Label bagian Tentang Kami wajib diisi.</p>
-              )}
-            </div>
-            <div className="np-admin-field">
-              <label htmlFor="about-link-label">Label tombol ajakan *</label>
-              <input
-                id="about-link-label"
-                className="np-admin-input"
-                value={about.linkLabel}
-                aria-invalid={showErr('about-link-label', isBlank(about.linkLabel))}
-                onChange={event => updateAbout({ linkLabel: event.target.value })}
-                onBlur={() => markTouched('about-link-label')}
-              />
-              {showErr('about-link-label', isBlank(about.linkLabel)) && (
-                <p className="np-admin-field-error">Label tombol ajakan wajib diisi.</p>
-              )}
-            </div>
+          <div className="np-admin-field">
+            <label htmlFor="about-eyebrow">Label bagian *</label>
+            <input
+              id="about-eyebrow"
+              className="np-admin-input"
+              value={about.eyebrow}
+              aria-invalid={showErr('about-eyebrow', isBlank(about.eyebrow))}
+              onChange={event => updateAbout({ eyebrow: event.target.value })}
+              onBlur={() => markTouched('about-eyebrow')}
+            />
+            {showErr('about-eyebrow', isBlank(about.eyebrow)) && (
+              <p className="np-admin-field-error">Label bagian Tentang Kami wajib diisi.</p>
+            )}
           </div>
 
           <div className="np-admin-grid-2">
@@ -557,6 +575,47 @@ export function HomeEditor({
             </div>
           </div>
 
+          <div className="np-admin-media-box">
+            <div className="np-admin-thumb">
+              <img
+                src={ctaBand.backgroundImage || DEFAULT_CTA_BG_URL}
+                alt="Foto latar pita kolaborasi"
+                width={296}
+                height={222}
+              />
+            </div>
+            <div className="np-admin-field">
+              <label htmlFor="cta-bg-image">Foto latar pita kolaborasi *</label>
+              <input
+                id="cta-bg-image"
+                className="np-admin-input"
+                value={ctaBand.backgroundImage ?? DEFAULT_CTA_BG_URL}
+                aria-invalid={showErr('cta-bg', isBlank(ctaBand.backgroundImage ?? ''))}
+                onChange={event => updateCta({ backgroundImage: event.target.value })}
+                onBlur={() => markTouched('cta-bg')}
+              />
+              {showErr('cta-bg', isBlank(ctaBand.backgroundImage ?? '')) && (
+                <p className="np-admin-field-error">Foto latar pita kolaborasi wajib diisi.</p>
+              )}
+              <div className="np-admin-media-actions">
+                <button
+                  type="button"
+                  className="np-admin-btn-secondary"
+                  onClick={() =>
+                    onPickMedia({
+                      acceptVideo: false,
+                      currentUrl: ctaBand.backgroundImage || DEFAULT_CTA_BG_URL,
+                      onSelect: url => updateCta({ backgroundImage: url }),
+                    })
+                  }
+                >
+                  <ImageIcon />
+                  <span>Pilih / Unggah Foto</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div className="np-admin-grid-2">
             <div className="np-admin-field">
               <label htmlFor="cta-eyebrow">Label atas CTA *</label>
@@ -636,7 +695,12 @@ export function HomeEditor({
   )
 }
 
-export function ContactEditor({ content, onChange, showValidation = false }: ContactEditorProps) {
+export function ContactEditor({
+  content,
+  onChange,
+  onPickMedia,
+  showValidation = false,
+}: ContactEditorProps) {
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const { contact } = content
 
@@ -745,39 +809,60 @@ export function ContactEditor({ content, onChange, showValidation = false }: Con
 
       <div className="np-admin-subcard">
         <div className="np-adm-block-head">
-          <h3>Identitas Footer</h3>
+          <h3>Identitas &amp; Wilayah Studio</h3>
         </div>
 
-        <div className="np-admin-grid-2">
-          <div className="np-admin-field">
-            <label htmlFor="contact-location">Lokasi studio di footer *</label>
-            <input
-              id="contact-location"
-              className="np-admin-input"
-              value={contact.locationLabel}
-              aria-invalid={showErr('contact-location', isBlank(contact.locationLabel))}
-              onChange={event => updateContact({ locationLabel: event.target.value })}
-              onBlur={() => markTouched('contact-location')}
+        <div className="np-admin-media-box">
+          <div className="np-admin-thumb">
+            <img
+              src={contact.logoUrl || DEFAULT_BRAND_LOGO_URL}
+              alt="Logo North Production"
+              width={296}
+              height={222}
+              style={{ objectFit: 'contain', padding: '16px' }}
             />
-            {showErr('contact-location', isBlank(contact.locationLabel)) && (
-              <p className="np-admin-field-error">Lokasi studio di footer wajib diisi.</p>
-            )}
           </div>
+          <div className="np-admin-field">
+            <label htmlFor="contact-logo">URL Logo Studio (Header, Footer &amp; Admin)</label>
+            <input
+              id="contact-logo"
+              className="np-admin-input"
+              value={contact.logoUrl ?? DEFAULT_BRAND_LOGO_URL}
+              onChange={event => updateContact({ logoUrl: event.target.value })}
+            />
+            <div className="np-admin-media-actions">
+              <button
+                type="button"
+                className="np-admin-btn-secondary"
+                onClick={() =>
+                  onPickMedia({
+                    acceptVideo: false,
+                    currentUrl: contact.logoUrl || DEFAULT_BRAND_LOGO_URL,
+                    onSelect: url => updateContact({ logoUrl: url }),
+                  })
+                }
+              >
+                <ImageIcon />
+                <span>Pilih / Unggah Logo</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
-          <div className="np-admin-field">
-            <label htmlFor="contact-copyright">Teks hak cipta footer *</label>
-            <input
-              id="contact-copyright"
-              className="np-admin-input"
-              value={contact.copyrightText}
-              aria-invalid={showErr('contact-copyright', isBlank(contact.copyrightText))}
-              onChange={event => updateContact({ copyrightText: event.target.value })}
-              onBlur={() => markTouched('contact-copyright')}
-            />
-            {showErr('contact-copyright', isBlank(contact.copyrightText)) && (
-              <p className="np-admin-field-error">Teks hak cipta footer wajib diisi.</p>
-            )}
-          </div>
+        <div className="np-admin-field">
+          <label htmlFor="contact-location">Label wilayah pada pita kolaborasi beranda *</label>
+          <input
+            id="contact-location"
+            className="np-admin-input"
+            value={contact.locationLabel ?? ''}
+            placeholder="Sleman · Yogyakarta"
+            aria-invalid={showErr('contact-location', isBlank(contact.locationLabel ?? ''))}
+            onChange={event => updateContact({ locationLabel: event.target.value })}
+            onBlur={() => markTouched('contact-location')}
+          />
+          {showErr('contact-location', isBlank(contact.locationLabel ?? '')) && (
+            <p className="np-admin-field-error">Label wilayah studio wajib diisi.</p>
+          )}
         </div>
       </div>
     </section>

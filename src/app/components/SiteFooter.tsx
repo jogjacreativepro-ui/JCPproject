@@ -4,6 +4,7 @@ import { whatsappLink } from '../contact'
 import { STUDIO_MAPS_URL } from '../location'
 import { productionServices, type ProductionService } from '../layanan/services'
 import type { ContactSettings } from '../../lib/cms-types'
+import { DEFAULT_BRAND_LOGO_URL } from '../../lib/supabase/media'
 
 type SiteFooterProps = {
   services?: ProductionService[]
@@ -38,7 +39,7 @@ export default function SiteFooter({ services = productionServices, contact }: S
           <div className="np-footer-brand-col">
             <div className="np-footer-topline">
               <Link className="np-footer-logo-link" href="/" aria-label="North Production, beranda">
-                <img className="np-footer-logo" src="/north-production-logo.png" alt="" />
+                <img className="np-footer-logo" src={contact?.logoUrl || DEFAULT_BRAND_LOGO_URL} alt="" />
                 <span className="np-footer-brand-copy">
                   <span className="np-footer-brand-name">NORTH PRODUCTION</span>
                   <span className="np-footer-brand-sub">PHOTO &middot; VIDEO PRODUCTION</span>

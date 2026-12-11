@@ -10,8 +10,8 @@ import {
   validatePricePackage,
   validateSampleDetail,
   validateSampleGalleryPhoto,
-  validateServiceStep,
 } from '../../../../lib/cms-validation'
+import { DEFAULT_HERO_BG_URL, studioMediaUrl } from '../../../../lib/supabase/media'
 import type { ProductionService } from '../../../layanan/services'
 import type { PriceCategory } from '../../../harga/packages'
 import type { WorkSample } from '../../../contoh-foto-video/samples'
@@ -37,6 +37,7 @@ type CatalogEditorProps = {
   onChange: (next: CmsContent) => void
   onPickMedia: (req: MediaRequest) => void
   onRequestDelete: (label: string, onConfirm: () => void, confirmLabel?: string) => void
+  onNavigateSamples?: () => void
   showValidation?: boolean
 }
 
@@ -129,132 +130,19 @@ function CatalogMasterList({
   )
 }
 
-function FactsListEditor({
-  idPrefix,
-  title,
-  facts,
-  onChange,
-  onRequestDelete,
-  showValidation = false,
-}: {
-  idPrefix: string
-  title: string
-  facts: { label: string; value: string }[]
-  onChange: (nextFacts: { label: string; value: string }[]) => void
-  onRequestDelete: (label: string, onConfirm: () => void, confirmLabel?: string) => void
-  showValidation?: boolean
-}) {
-  const [touched, setTouched] = useState<Record<string, boolean>>({})
-
-  return (
-    <div className="np-adm-divider-block">
-      <div className="np-adm-block-head">
-        <div>
-          <h3>
-            {title} ({facts.length})
-          </h3>
-          <p className="np-admin-field-hint">Ditampilkan sebagai ringkasan cepat di bagian atas halaman detail.</p>
-        </div>
-        <button
-          type="button"
-          className="np-admin-btn-secondary"
-          onClick={() => onChange([...facts, { label: 'Label baru', value: 'Nilai ringkas' }])}
-        >
-          <PlusIcon />
-          <span>Tambah Fakta</span>
-        </button>
-      </div>
-
-      {facts.length === 0 ? (
-        <p className="np-admin-field-hint">Belum ada fakta ringkas. Klik Tambah Fakta untuk mengisi.</p>
-      ) : (
-        <div className="np-adm-inline-list">
-          {facts.map((fact, idx) => {
-            const labelInvalid = isBlank(fact.label) && (showValidation || Boolean(touched[`label-${idx}`]))
-            const valueInvalid = isBlank(fact.value) && (showValidation || Boolean(touched[`value-${idx}`]))
-            return (
-              <div key={`${idPrefix}-fact-${idx}`} className="np-adm-fact-row">
-                <span className="np-adm-row-num" aria-hidden="true">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <div className="np-adm-fact-inputs">
-                  <div className="np-admin-field">
-                    <label htmlFor={`${idPrefix}-fact-label-${idx}`} className="sr-only">
-                      Label fakta {idx + 1}
-                    </label>
-                    <input
-                      id={`${idPrefix}-fact-label-${idx}`}
-                      className="np-admin-input"
-                      placeholder="Label (misal: Format)"
-                      value={fact.label}
-                      aria-invalid={labelInvalid}
-                      onChange={event => {
-                        const next = [...facts]
-                        next[idx] = { ...fact, label: event.target.value }
-                        onChange(next)
-                      }}
-                      onBlur={() => setTouched(prev => ({ ...prev, [`label-${idx}`]: true }))}
-                    />
-                    {labelInvalid && <p className="np-admin-field-error">Label fakta wajib diisi.</p>}
-                  </div>
-                  <div className="np-admin-field">
-                    <label htmlFor={`${idPrefix}-fact-val-${idx}`} className="sr-only">
-                      Nilai fakta {idx + 1}
-                    </label>
-                    <input
-                      id={`${idPrefix}-fact-val-${idx}`}
-                      className="np-admin-input"
-                      placeholder="Nilai (misal: Foto & video)"
-                      value={fact.value}
-                      aria-invalid={valueInvalid}
-                      onChange={event => {
-                        const next = [...facts]
-                        next[idx] = { ...fact, value: event.target.value }
-                        onChange(next)
-                      }}
-                      onBlur={() => setTouched(prev => ({ ...prev, [`value-${idx}`]: true }))}
-                    />
-                    {valueInvalid && <p className="np-admin-field-error">Nilai fakta wajib diisi.</p>}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="np-adm-table-btn is-danger"
-                  aria-label={`Hapus fakta ${fact.label || idx + 1}`}
-                  onClick={() =>
-                    onRequestDelete(
-                      `Hapus fakta "${fact.label.trim() || `0${idx + 1}`}"?`,
-                      () => onChange(facts.filter((_, i) => i !== idx)),
-                      'Hapus Fakta',
-                    )
-                  }
-                >
-                  <TrashIcon />
-                </button>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
-}
-
-type ServiceTab = 'info' | 'workflow'
+type ServiceTab = 'info' | 'scope'
 
 export function ServicesEditor({
   content,
   onChange,
   onPickMedia,
   onRequestDelete,
+  onNavigateSamples,
   showValidation = false,
 }: CatalogEditorProps) {
   const services = content.services
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [tab, setTab] = useState<ServiceTab>('info')
-  const [editingStepIdx, setEditingStepIdx] = useState<number | null>(null)
-  const [stepDrawerSubmitted, setStepDrawerSubmitted] = useState(false)
-  const [stepTouched, setStepTouched] = useState<Record<string, boolean>>({})
   const [touched, setTouched] = useState<Record<string, boolean>>({})
 
   const activeIndex = services.length > 0 ? Math.min(selectedIndex, services.length - 1) : 0
@@ -272,7 +160,7 @@ export function ServicesEditor({
 
   const serviceTabs: AdminTabOption<ServiceTab>[] = [
     { id: 'info', label: 'Info & Foto Utama' },
-    { id: 'workflow', label: 'Cakupan & Timeline', badge: active?.timeline.length ?? 0 },
+    { id: 'scope', label: 'Cakupan Layanan', badge: active?.scope.length ?? 0 },
   ]
 
   function updateService(patch: Partial<ProductionService>) {
@@ -280,12 +168,6 @@ export function ServicesEditor({
     const next = [...services]
     next[activeIndex] = { ...active, ...patch }
     onChange({ ...content, services: next })
-  }
-
-  function openStepDrawer(idx: number | null) {
-    setEditingStepIdx(idx)
-    setStepDrawerSubmitted(false)
-    setStepTouched({})
   }
 
   function addService() {
@@ -296,21 +178,17 @@ export function ServicesEditor({
       eyebrow: 'Kategori produksi',
       summary: 'Ringkasan singkat layanan produksi.',
       detailTitle: 'Judul detail layanan.',
-      description: 'Penjelasan alur dan ruang lingkup layanan produksi.',
+      description: 'Penjelasan pendekatan dan ruang lingkup layanan produksi.',
       ctaTitle: 'Siapkan proyek Anda bersama kami.',
       scope: ['Lingkup utama produksi'],
-      timeline: [
-        { title: 'Brief dan konsep', description: 'Menentukan arah visual dan target publikasi.' },
-        { title: 'Produksi', description: 'Pengambilan foto dan video di lokasi.' },
-      ],
-      image: '/hero-production-shoot.jpg',
+      timeline: [],
+      image: DEFAULT_HERO_BG_URL,
       imageAlt: 'Ilustrasi layanan produksi baru',
     }
     const next = [...services, created]
     onChange({ ...content, services: next })
     setSelectedIndex(next.length - 1)
     setTab('info')
-    openStepDrawer(null)
   }
 
   function moveService(index: number, direction: -1 | 1) {
@@ -322,32 +200,6 @@ export function ServicesEditor({
     } else if (activeIndex === index + direction) {
       setSelectedIndex(index)
     }
-  }
-
-  function moveTimelineStep(index: number, direction: -1 | 1) {
-    if (!active) return
-    const next = moveArrayItem(active.timeline, index, direction)
-    if (next === active.timeline) return
-    updateService({ timeline: next })
-    if (editingStepIdx === index) setEditingStepIdx(index + direction)
-    else if (editingStepIdx === index + direction) setEditingStepIdx(index)
-  }
-
-  const editingStep = active && editingStepIdx !== null ? active.timeline[editingStepIdx] ?? null : null
-  const stepErrors = editingStep ? validateServiceStep(editingStep) : {}
-
-  function validateStepDrawer(): boolean {
-    if (Object.keys(stepErrors).length > 0) {
-      setStepDrawerSubmitted(true)
-      return false
-    }
-    setStepDrawerSubmitted(false)
-    return true
-  }
-
-  function stepFieldError(field: string): string | undefined {
-    if (!stepDrawerSubmitted && !showValidation && !stepTouched[field]) return undefined
-    return stepErrors[field]
   }
 
   const slugErrMsg = active
@@ -387,12 +239,9 @@ export function ServicesEditor({
             items={services.map((service, idx) => ({
               key: `svc-${idx}`,
               title: service.name || 'Layanan tanpa nama',
-              subtitle: `/layanan/${service.slug || '-'} · ${service.timeline.length} tahap`,
+              subtitle: `/layanan/${service.slug || '-'} · ${service.scope.length} cakupan`,
             }))}
-            onSelect={idx => {
-              setSelectedIndex(idx)
-              openStepDrawer(null)
-            }}
+            onSelect={idx => setSelectedIndex(idx)}
             onMove={moveService}
           />
 
@@ -417,7 +266,6 @@ export function ServicesEditor({
                         const next = services.filter((_, idx) => idx !== activeIndex)
                         onChange({ ...content, services: next })
                         setSelectedIndex(Math.max(0, activeIndex - 1))
-                        openStepDrawer(null)
                       },
                       'Hapus Layanan',
                     )
@@ -600,11 +448,11 @@ export function ServicesEditor({
                 </div>
               )}
 
-              {tab === 'workflow' && (
+              {tab === 'scope' && (
                 <div
-                  id="svc-panel-workflow"
+                  id="svc-panel-scope"
                   role="tabpanel"
-                  aria-labelledby="svc-tab-workflow"
+                  aria-labelledby="svc-tab-scope"
                   className="np-adm-tab-panel"
                 >
                   <div className="np-adm-block-head">
@@ -699,98 +547,23 @@ export function ServicesEditor({
 
                   <div className="np-adm-divider-block">
                     <div className="np-adm-block-head">
-                      <h3>Tahapan Timeline Produksi ({active.timeline.length})</h3>
-                      <button
-                        type="button"
-                        className="np-admin-btn-secondary"
-                        onClick={() => {
-                          const nextTimeline = [
-                            ...active.timeline,
-                            { title: 'Tahap baru', description: 'Deskripsi langkah produksi.' },
-                          ]
-                          updateService({ timeline: nextTimeline })
-                          openStepDrawer(nextTimeline.length - 1)
-                        }}
-                      >
-                        <PlusIcon />
-                        <span>Tambah Tahap</span>
-                      </button>
-                    </div>
-
-                    <div className="np-adm-table-wrap">
-                      <table className="np-adm-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Tahap</th>
-                            <th scope="col">Judul &amp; Penjelasan</th>
-                            <th scope="col" className="np-adm-col-actions">Urutan &amp; Aksi</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {active.timeline.map((step, tIdx) => (
-                            <tr key={`step-${tIdx}`} className={editingStepIdx === tIdx ? 'is-editing' : undefined}>
-                              <td className="np-adm-col-num">0{tIdx + 1}</td>
-                              <td>
-                                <p className="np-adm-cell-title">{step.title || 'Tanpa judul'}</p>
-                                <p className="np-adm-cell-sub">{step.description || 'Tanpa deskripsi'}</p>
-                              </td>
-                              <td className="np-adm-col-actions">
-                                <div className="np-adm-action-group">
-                                  <button
-                                    type="button"
-                                    className="np-adm-table-btn"
-                                    disabled={tIdx === 0}
-                                    aria-label={`Naikkan tahap ${step.title || tIdx + 1}`}
-                                    onClick={() => moveTimelineStep(tIdx, -1)}
-                                  >
-                                    <ArrowUpIcon />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="np-adm-table-btn"
-                                    disabled={tIdx === active.timeline.length - 1}
-                                    aria-label={`Turunkan tahap ${step.title || tIdx + 1}`}
-                                    onClick={() => moveTimelineStep(tIdx, 1)}
-                                  >
-                                    <ArrowDownIcon />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="np-adm-table-btn is-edit"
-                                    aria-label={`Edit tahap ${step.title || tIdx + 1}`}
-                                    onClick={() => openStepDrawer(tIdx)}
-                                  >
-                                    <EditIcon />
-                                    <span>Edit</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="np-adm-table-btn is-danger"
-                                    aria-label={`Hapus tahap ${step.title || tIdx + 1}`}
-                                    onClick={() =>
-                                      onRequestDelete(
-                                        `Hapus tahap "${step.title.trim() || `0${tIdx + 1}`}"?`,
-                                        () => {
-                                          if (editingStepIdx === tIdx) openStepDrawer(null)
-                                          else if (editingStepIdx !== null && editingStepIdx > tIdx) {
-                                            setEditingStepIdx(editingStepIdx - 1)
-                                          }
-                                          updateService({
-                                            timeline: active.timeline.filter((_, i) => i !== tIdx),
-                                          })
-                                        },
-                                        'Hapus Tahap',
-                                      )
-                                    }
-                                  >
-                                    <TrashIcon />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                      <div>
+                        <h3>Pendekatan Visual &amp; Sorotan Frame</h3>
+                        <p className="np-admin-field-hint">
+                          Section Pendekatan Visual dan Sorotan Visual di halaman `/layanan/{active.slug || '...'}`
+                          mengambil poin penjelasan serta galeri frame dari kategori pasangan pada menu{' '}
+                          <strong>Contoh Portofolio</strong>.
+                        </p>
+                      </div>
+                      {onNavigateSamples && (
+                        <button
+                          type="button"
+                          className="np-admin-btn-secondary"
+                          onClick={onNavigateSamples}
+                        >
+                          <span>Kelola di Contoh Portofolio</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -799,68 +572,6 @@ export function ServicesEditor({
           )}
         </div>
       )}
-
-      <EditorDrawer
-        isOpen={editingStep !== null}
-        codeLabel={editingStepIdx !== null ? `TIMELINE · TAHAP 0${editingStepIdx + 1}` : ''}
-        title={editingStep?.title || 'Sunting Tahap'}
-        onClose={() => openStepDrawer(null)}
-        onValidate={validateStepDrawer}
-        validationMessage={stepDrawerSubmitted ? firstFieldErrorMessage(stepErrors) : null}
-        hasPrev={editingStepIdx !== null && editingStepIdx > 0}
-        hasNext={active !== undefined && editingStepIdx !== null && editingStepIdx < active.timeline.length - 1}
-        onPrev={() => editingStepIdx !== null && openStepDrawer(Math.max(0, editingStepIdx - 1))}
-        onNext={() =>
-          active && editingStepIdx !== null && openStepDrawer(Math.min(active.timeline.length - 1, editingStepIdx + 1))
-        }
-      >
-        {editingStep && editingStepIdx !== null && active && (
-          <>
-            <div className="np-admin-field">
-              <label htmlFor="drawer-step-title">Judul tahap *</label>
-              <input
-                id="drawer-step-title"
-                className="np-admin-input"
-                value={editingStep.title}
-                aria-invalid={Boolean(stepFieldError('title'))}
-                aria-describedby={stepFieldError('title') ? 'drawer-step-title-error' : undefined}
-                onChange={event => {
-                  const nextTimeline = [...active.timeline]
-                  nextTimeline[editingStepIdx] = { ...editingStep, title: event.target.value }
-                  updateService({ timeline: nextTimeline })
-                }}
-                onBlur={() => setStepTouched(prev => ({ ...prev, title: true }))}
-              />
-              {stepFieldError('title') && (
-                <p id="drawer-step-title-error" className="np-admin-field-error">
-                  {stepFieldError('title')}
-                </p>
-              )}
-            </div>
-            <div className="np-admin-field">
-              <label htmlFor="drawer-step-desc">Deskripsi tahap *</label>
-              <textarea
-                id="drawer-step-desc"
-                className="np-admin-textarea"
-                value={editingStep.description}
-                aria-invalid={Boolean(stepFieldError('description'))}
-                aria-describedby={stepFieldError('description') ? 'drawer-step-desc-error' : undefined}
-                onChange={event => {
-                  const nextTimeline = [...active.timeline]
-                  nextTimeline[editingStepIdx] = { ...editingStep, description: event.target.value }
-                  updateService({ timeline: nextTimeline })
-                }}
-                onBlur={() => setStepTouched(prev => ({ ...prev, description: true }))}
-              />
-              {stepFieldError('description') && (
-                <p id="drawer-step-desc-error" className="np-admin-field-error">
-                  {stepFieldError('description')}
-                </p>
-              )}
-            </div>
-          </>
-        )}
-      </EditorDrawer>
     </section>
   )
 }
@@ -899,7 +610,7 @@ export function PricingEditor({
   }
 
   const pricingTabs: AdminTabOption<PricingTab>[] = [
-    { id: 'info', label: 'Info & Fakta' },
+    { id: 'info', label: 'Info & Penjelasan' },
     { id: 'factors', label: 'Faktor Biaya', badge: active?.factors.length ?? 0 },
     { id: 'packages', label: 'Paket Tier', badge: active?.packages.length ?? 0 },
   ]
@@ -937,12 +648,14 @@ export function PricingEditor({
         {
           tier: 'Tier 01',
           name: 'Essential',
+          price: 'Mulai Rp 2.500.000',
+          priceNote: 'Estimasi cakupan dasar',
           description: 'Cakupan inti untuk kebutuhan produksi ringkas.',
           features: ['Kru inti produksi', 'File digital final'],
           action: 'Minta estimasi biaya',
         },
       ],
-      image: '/references/harga-event-confetti.jpg',
+      image: studioMediaUrl('references/harga-event-confetti.jpg'),
       imageAlt: 'Ilustrasi kategori harga baru',
     }
     const next = [...categories, created]
@@ -1019,7 +732,7 @@ export function PricingEditor({
       <div className="np-admin-panel-header">
         <div>
           <h2 id="pricing-editor-heading">Daftar Harga &amp; Paket Produksi</h2>
-          <p>Mengatur informasi harga, fakta ringkas, faktor biaya, dan tier paket pada halaman `/harga/[slug]`.</p>
+          <p>Mengatur informasi harga, daftar tier paket, dan faktor penentu biaya pada halaman `/harga/[slug]`.</p>
         </div>
         <button type="button" className="np-admin-btn-primary" onClick={addCategory}>
           <PlusIcon />
@@ -1030,7 +743,7 @@ export function PricingEditor({
       {categories.length === 0 ? (
         <div className="np-admin-state-box">
           <h3>Belum ada kategori harga</h3>
-          <p>Tambahkan kategori harga untuk menampilkan kalkulator faktor biaya dan paket.</p>
+          <p>Tambahkan kategori harga untuk menampilkan tier paket dan faktor penentu biaya.</p>
           <button type="button" className="np-admin-btn-primary" onClick={addCategory}>
             Tambah Kategori Pertama
           </button>
@@ -1224,15 +937,6 @@ export function PricingEditor({
                       <p className="np-admin-field-error">Deskripsi penawaran wajib diisi.</p>
                     )}
                   </div>
-
-                  <FactsListEditor
-                    idPrefix="price"
-                    title="Fakta Ringkas Hero"
-                    facts={active.facts}
-                    onChange={facts => updateCategory({ facts })}
-                    onRequestDelete={onRequestDelete}
-                    showValidation={showValidation}
-                  />
                 </div>
               )}
 
@@ -1375,6 +1079,7 @@ export function PricingEditor({
                           {
                             tier: `Tier 0${active.packages.length + 1}`,
                             name: 'Paket Baru',
+                            price: 'Mulai Rp 2.500.000',
                             description: 'Deskripsi paket produksi.',
                             features: ['Deliverables utama'],
                             action: 'Minta estimasi biaya',
@@ -1407,6 +1112,10 @@ export function PricingEditor({
                           </div>
 
                           <h4>{pkg.name || 'Paket tanpa nama'}</h4>
+                          <p className="np-adm-tier-desc">
+                            <strong>{pkg.price || 'Estimasi sesuai brief'}</strong>
+                            {pkg.priceNote ? ` · ${pkg.priceNote}` : ''}
+                          </p>
                           <p className="np-adm-tier-desc">{pkg.description || 'Tanpa deskripsi'}</p>
 
                           <p className="np-adm-tier-meta">
@@ -1635,6 +1344,43 @@ export function PricingEditor({
 
             <div className="np-admin-grid-2">
               <div className="np-admin-field">
+                <label htmlFor="drawer-pkg-price">Harga / Estimasi (opsional)</label>
+                <input
+                  id="drawer-pkg-price"
+                  className="np-admin-input"
+                  value={editingPkg.price ?? ''}
+                  placeholder="Misal: Mulai Rp 2.500.000"
+                  onChange={event => {
+                    const next = [...active.packages]
+                    next[editingPkgIdx] = {
+                      ...editingPkg,
+                      price: event.target.value,
+                    }
+                    updateCategory({ packages: next })
+                  }}
+                />
+              </div>
+              <div className="np-admin-field">
+                <label htmlFor="drawer-pkg-price-note">Keterangan harga (opsional)</label>
+                <input
+                  id="drawer-pkg-price-note"
+                  className="np-admin-input"
+                  value={editingPkg.priceNote ?? ''}
+                  placeholder="Misal: Estimasi liputan ringkas 1 lokasi"
+                  onChange={event => {
+                    const next = [...active.packages]
+                    next[editingPkgIdx] = {
+                      ...editingPkg,
+                      priceNote: event.target.value,
+                    }
+                    updateCategory({ packages: next })
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="np-admin-grid-2">
+              <div className="np-admin-field">
                 <label htmlFor="drawer-pkg-badge">Sorotan paket (opsional)</label>
                 <input
                   id="drawer-pkg-badge"
@@ -1763,7 +1509,7 @@ export function SamplesEditor({
 
   const sampleTabs: AdminTabOption<SampleTab>[] = [
     { id: 'info', label: 'Info & Sampul' },
-    { id: 'approach', label: 'Pendekatan & Fakta', badge: active?.details.length ?? 0 },
+    { id: 'approach', label: 'Pendekatan Visual', badge: active?.details.length ?? 0 },
     { id: 'gallery', label: 'Galeri Foto', badge: active?.gallery.length ?? 0 },
   ]
 
@@ -1799,7 +1545,7 @@ export function SamplesEditor({
       ],
       facts: [{ label: 'Format', value: 'Foto & video' }],
       gallery: [],
-      src: '/references/portrait-editorial.jpg',
+      src: studioMediaUrl('references/portrait-editorial.jpg'),
       alt: 'Sampul contoh karya baru',
     }
     const next = [...samples, created]
@@ -1885,7 +1631,7 @@ export function SamplesEditor({
       <div className="np-admin-panel-header">
         <div>
           <h2 id="samples-editor-heading">Contoh Foto &amp; Video</h2>
-          <p>Mengatur halaman kategori portofolio `/contoh-foto-video/[slug]`, pendekatan visual, fakta, dan galeri.</p>
+          <p>Mengatur halaman portofolio `/contoh-foto-video/[slug]` serta elemen pendekatan visual halaman layanan.</p>
         </div>
         <button type="button" className="np-admin-btn-primary" onClick={addSample}>
           <PlusIcon />
@@ -2099,14 +1845,14 @@ export function SamplesEditor({
                   aria-labelledby="sample-tab-approach"
                   className="np-adm-tab-panel"
                 >
-                  <div className="np-adm-block-head">
-                    <div>
-                      <h3>Elemen Pendekatan Visual ({active.details.length})</h3>
-                      <p className="np-admin-field-hint">
-                        Daftar poin akordeon di bawah hero halaman portofolio.
-                      </p>
-                    </div>
-                    <button
+                    <div className="np-adm-block-head">
+                      <div>
+                        <h3>Elemen Pendekatan Visual ({active.details.length})</h3>
+                        <p className="np-admin-field-hint">
+                          Daftar poin pendekatan visual yang tampil di section Pendekatan Visual halaman layanan terkait.
+                        </p>
+                      </div>
+                      <button
                       type="button"
                       className="np-admin-btn-secondary"
                       onClick={() => {
@@ -2210,15 +1956,6 @@ export function SamplesEditor({
                       </tbody>
                     </table>
                   </div>
-
-                  <FactsListEditor
-                    idPrefix="sample"
-                    title="Fakta Produksi"
-                    facts={active.facts}
-                    onChange={facts => updateSample({ facts })}
-                    onRequestDelete={onRequestDelete}
-                    showValidation={showValidation}
-                  />
                 </div>
               )}
 
@@ -2238,7 +1975,7 @@ export function SamplesEditor({
                         const nextGallery = [
                           ...active.gallery,
                           {
-                            src: '/references/portrait-editorial.jpg',
+                            src: studioMediaUrl('references/portrait-editorial.jpg'),
                             alt: 'Foto contoh produksi',
                             caption: 'Keterangan foto baru',
                           },
@@ -2263,7 +2000,7 @@ export function SamplesEditor({
                           updateSample({
                             gallery: [
                               {
-                                src: '/references/portrait-editorial.jpg',
+                                src: studioMediaUrl('references/portrait-editorial.jpg'),
                                 alt: 'Foto contoh produksi',
                                 caption: 'Keterangan foto pertama',
                               },

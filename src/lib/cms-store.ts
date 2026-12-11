@@ -17,11 +17,11 @@ import type {
 } from './cms-types'
 import { createAdminSupabaseClient } from './supabase/admin'
 import { getSupabaseAdminConfigStatus, hasSupabaseConfig } from './supabase/config'
+import { STUDIO_MEDIA_BUCKET, STUDIO_MEDIA_FOLDERS } from './supabase/media'
 import { createPublicSupabaseClient } from './supabase/public'
 import { normalizeCmsContentForSave, validateCmsContentPayload } from './cms-validation'
 
-export const STUDIO_MEDIA_BUCKET = 'studio-media'
-const STUDIO_UPLOAD_FOLDER = 'uploads'
+export { STUDIO_MEDIA_BUCKET }
 const PUBLIC_DIR = path.join(process.cwd(), 'public')
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif'])
@@ -444,47 +444,56 @@ async function listSupabaseStorageAssetsWithStatus(): Promise<{
 
   try {
     const supabase = createAdminSupabaseClient()
-    const { data, error } = await supabase.storage
-      .from(STUDIO_MEDIA_BUCKET)
-      .list(STUDIO_UPLOAD_FOLDER, {
-        limit: 200,
-        sortBy: { column: 'created_at', order: 'desc' },
-      })
+    const folderResults = await Promise.all(
+      STUDIO_MEDIA_FOLDERS.map(async folder => {
+        const { data, error } = await supabase.storage
+          .from(STUDIO_MEDIA_BUCKET)
+          .list(folder, {
+            limit: 200,
+            sortBy: { column: 'created_at', order: 'desc' },
+          })
+        return { folder, data, error }
+      }),
+    )
 
-    if (error) {
-      if (/invalid api key|jwt|unauthorized/i.test(error.message)) {
-        return {
-          assets: [],
-          adminWriteWarning:
-            'Kunci admin Supabase (SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY) di server ditolak oleh Supabase (Invalid API key). Perubahan tidak akan tersimpan sampai kunci di file .env server diperbarui.',
-        }
+    const authError = folderResults.find(
+      res => res.error && /invalid api key|jwt|unauthorized/i.test(res.error.message),
+    )?.error
+
+    if (authError) {
+      return {
+        assets: [],
+        adminWriteWarning:
+          'Kunci admin Supabase (SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY) di server ditolak oleh Supabase (Invalid API key). Perubahan tidak akan tersimpan sampai kunci di file .env server diperbarui.',
       }
-      return { assets: [], adminWriteWarning: null }
-    }
-
-    if (!data) {
-      return { assets: [], adminWriteWarning: null }
     }
 
     const uploaded: StudioMediaAsset[] = []
-    for (const item of data) {
-      if (!item.name || item.name.startsWith('.')) continue
-      const ext = path.extname(item.name).toLowerCase()
-      const isImage = IMAGE_EXTENSIONS.has(ext)
-      const isVideo = VIDEO_EXTENSIONS.has(ext)
-      if (!isImage && !isVideo) continue
+    const seenUrls = new Set<string>()
+    for (const { folder, data } of folderResults) {
+      if (!data) continue
+      for (const item of data) {
+        if (!item.name || item.name.startsWith('.')) continue
+        const ext = path.extname(item.name).toLowerCase()
+        const isImage = IMAGE_EXTENSIONS.has(ext)
+        const isVideo = VIDEO_EXTENSIONS.has(ext)
+        if (!isImage && !isVideo) continue
 
-      const objectPath = `${STUDIO_UPLOAD_FOLDER}/${item.name}`
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from(STUDIO_MEDIA_BUCKET).getPublicUrl(objectPath)
+        const objectPath = `${folder}/${item.name}`
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from(STUDIO_MEDIA_BUCKET).getPublicUrl(objectPath)
 
-      uploaded.push({
-        url: publicUrl,
-        name: item.name,
-        folder: STUDIO_MEDIA_BUCKET,
-        kind: isVideo ? 'video' : 'image',
-      })
+        if (seenUrls.has(publicUrl)) continue
+        seenUrls.add(publicUrl)
+
+        uploaded.push({
+          url: publicUrl,
+          name: item.name,
+          folder,
+          kind: isVideo ? 'video' : 'image',
+        })
+      }
     }
 
     return { assets: uploaded, adminWriteWarning: null }

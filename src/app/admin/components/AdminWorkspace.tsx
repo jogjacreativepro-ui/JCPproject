@@ -9,8 +9,9 @@ import {
   validateCmsContentPayload,
   type AdminSectionId,
 } from '../../../lib/cms-validation'
+import { DEFAULT_BRAND_LOGO_URL } from '../../../lib/supabase/media'
 import { HomeEditor, ContactEditor } from './editors/HomeAndContactEditors'
-import { WorksEditor, SocialEditor } from './editors/WorksAndSocialEditors'
+import { SocialEditor } from './editors/WorksAndSocialEditors'
 import { ServicesEditor, PricingEditor, SamplesEditor } from './editors/CatalogEditors'
 import {
   AlertIcon,
@@ -36,12 +37,11 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', num: '01', label: 'Beranda & Identitas', group: 'HALAMAN UTAMA' },
-  { id: 'works', num: '02', label: 'Karya Pilihan', group: 'HALAMAN UTAMA' },
-  { id: 'services', num: '03', label: 'Layanan Produksi', group: 'KATALOG PRODUKSI' },
-  { id: 'pricing', num: '04', label: 'Daftar Harga', group: 'KATALOG PRODUKSI' },
-  { id: 'samples', num: '05', label: 'Contoh Portofolio', group: 'KATALOG PRODUKSI' },
-  { id: 'social', num: '06', label: 'Galeri Instagram', group: 'MEDIA & KONTAK' },
-  { id: 'contact', num: '07', label: 'Kontak & Footer', group: 'MEDIA & KONTAK' },
+  { id: 'services', num: '02', label: 'Layanan Produksi', group: 'KATALOG PRODUKSI' },
+  { id: 'pricing', num: '03', label: 'Daftar Harga', group: 'KATALOG PRODUKSI' },
+  { id: 'samples', num: '04', label: 'Contoh Portofolio', group: 'KATALOG PRODUKSI' },
+  { id: 'social', num: '05', label: 'Galeri Instagram', group: 'MEDIA & KONTAK' },
+  { id: 'contact', num: '06', label: 'Kontak & Lokasi', group: 'MEDIA & KONTAK' },
 ]
 
 const NAV_GROUPS: NavItem['group'][] = ['HALAMAN UTAMA', 'KATALOG PRODUKSI', 'MEDIA & KONTAK']
@@ -259,8 +259,6 @@ export default function AdminWorkspace({
   function getItemCount(id: AdminSectionId): string | null {
     if (!content) return null
     switch (id) {
-      case 'works':
-        return String(content.works.length)
       case 'services':
         return String(content.services.length)
       case 'pricing':
@@ -409,7 +407,7 @@ export default function AdminWorkspace({
               <div className="np-admin-brand-mark">
                 <img
                   className="np-admin-brand-logo"
-                  src="/north-production-logo.png"
+                  src={content?.contact.logoUrl || DEFAULT_BRAND_LOGO_URL}
                   alt="Logo North Production"
                   width={44}
                   height={32}
@@ -578,14 +576,6 @@ export default function AdminWorkspace({
                   <HomeEditor
                     content={content}
                     onChange={setContent}
-                    onRequestDelete={requestDeleteConfirmation}
-                    showValidation={showValidation}
-                  />
-                )}
-                {activeSection === 'works' && (
-                  <WorksEditor
-                    content={content}
-                    onChange={setContent}
                     onPickMedia={openMediaPicker}
                     onRequestDelete={requestDeleteConfirmation}
                     showValidation={showValidation}
@@ -597,6 +587,7 @@ export default function AdminWorkspace({
                     onChange={setContent}
                     onPickMedia={openMediaPicker}
                     onRequestDelete={requestDeleteConfirmation}
+                    onNavigateSamples={() => setActiveSection('samples')}
                     showValidation={showValidation}
                   />
                 )}
@@ -631,6 +622,7 @@ export default function AdminWorkspace({
                   <ContactEditor
                     content={content}
                     onChange={setContent}
+                    onPickMedia={openMediaPicker}
                     showValidation={showValidation}
                   />
                 )}
@@ -664,7 +656,7 @@ export default function AdminWorkspace({
                   <div className="np-admin-brand-mark">
                     <img
                       className="np-admin-brand-logo"
-                      src="/north-production-logo.png"
+                      src={content?.contact.logoUrl || DEFAULT_BRAND_LOGO_URL}
                       alt="Logo North Production"
                       width={44}
                       height={32}

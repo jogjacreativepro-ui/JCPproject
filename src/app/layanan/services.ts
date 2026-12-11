@@ -1,3 +1,5 @@
+import { studioMediaUrl } from '../../lib/supabase/media'
+
 export type ProductionService = {
   timeline: { title: string; description: string }[]
   slug: string
@@ -29,7 +31,7 @@ export const productionServices: ProductionService[] = [
       { title: 'Seleksi dan retouch', description: 'Pilih hasil terbaik lalu rapikan warna, pencahayaan, dan detail foto.' },
       { title: 'Serah terima', description: 'Terima foto final dalam ukuran dan format yang disepakati untuk katalog atau materi promosi.' },
     ],
-    image: '/services/foto-produk.jpg',
+    image: studioMediaUrl('services/foto-produk.jpg'),
     imageAlt: 'Botol serum kaca amber di atas alas kayu dengan bayangan daun hangat',
   },
   {
@@ -48,7 +50,7 @@ export const productionServices: ProductionService[] = [
       { title: 'Seleksi dan penyuntingan', description: 'Pilih momen terbaik, lalu olah foto dan video sesuai format dokumentasi atau highlight.' },
       { title: 'Pengiriman materi', description: 'Terima dokumentasi final dalam format yang disepakati untuk kebutuhan publikasi atau arsip.' },
     ],
-    image: '/services/foto-video-event.jpg',
+    image: studioMediaUrl('services/foto-video-event.jpg'),
     imageAlt: 'Penonton menyaksikan panggung acara dengan latar cahaya bokeh hangat di ruang gelap',
   },
   {
@@ -67,7 +69,7 @@ export const productionServices: ProductionService[] = [
       { title: 'Pemilihan dan retouch', description: 'Pilih foto final, kemudian lakukan penyuntingan warna dan retouch seperlunya.' },
       { title: 'Serah terima', description: 'Terima file portrait dalam format dan ukuran yang sesuai dengan kanal penggunaannya.' },
     ],
-    image: '/services/portrait-corporate.jpg',
+    image: studioMediaUrl('services/portrait-corporate.jpg'),
     imageAlt: 'Portrait eksekutif profesional dalam blazer abu-abu di samping dinding oranye terakota',
   },
   {
@@ -86,7 +88,7 @@ export const productionServices: ProductionService[] = [
       { title: 'Penyuntingan dan adaptasi format', description: 'Pilih materi terbaik dan sesuaikan hasil edit dengan kebutuhan kanal digital.' },
       { title: 'Review dan serah terima', description: 'Tinjau hasil bersama, sepakati penyesuaian akhir, lalu terima materi siap publikasi.' },
     ],
-    image: '/services/brand-lifestyle.jpg',
+    image: studioMediaUrl('services/brand-lifestyle.jpg'),
     imageAlt: 'Dua model dalam sesi editorial fesyen mantel hangat dan tas clutch bermotif untuk gaya hidup brand',
   },
   {
@@ -105,7 +107,7 @@ export const productionServices: ProductionService[] = [
       { title: 'Produksi', description: 'Jalankan pengambilan gambar sesuai rencana produksi yang telah disepakati.' },
       { title: 'Editing dan finalisasi', description: 'Sunting materi, tinjau hasil, lakukan penyesuaian, lalu siapkan versi final untuk kanal tujuan.' },
     ],
-    image: '/services/komersial-iklan.jpg',
+    image: studioMediaUrl('services/komersial-iklan.jpg'),
     imageAlt: 'Kru produksi dan operator kamera sinema di set studio bata dengan lampu sorot hangat',
   },
   {
@@ -124,7 +126,7 @@ export const productionServices: ProductionService[] = [
       { title: 'Penyuntingan dan review', description: 'Rangkai materi menjadi cerita visual, lalu tinjau dan sesuaikan bersama tim Anda.' },
       { title: 'Finalisasi dan serah terima', description: 'Siapkan video dan materi pendukung dalam format yang sesuai untuk website atau presentasi.' },
     ],
-    image: '/services/company-profile-visual-digital.jpg',
+    image: studioMediaUrl('services/company-profile-visual-digital.jpg'),
     imageAlt: 'Tim mempresentasikan profil visual perusahaan di layar laptop di atas meja kayu',
   },
 ]

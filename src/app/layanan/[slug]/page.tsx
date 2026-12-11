@@ -38,6 +38,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
       categories={content.priceCategories}
       samples={content.workSamples}
       whatsappNumber={content.contact.whatsappNumber}
+      logoUrl={content.contact.logoUrl}
     />
     <main id="main" className="service-detail-page reference-page">
       <ServiceDetailExperience

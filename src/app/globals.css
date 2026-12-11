@@ -5091,7 +5091,7 @@ body { background: var(--cinema-950); color: #FFFFFF; }
 .portfolio-ratio-controls button:hover,
 .portfolio-ratio-controls button[aria-pressed='true'] { border-color: #111111; background: #111111; color: #FFFFFF; }
 
-.reference-page.portfolio-detail-page .service-detail-more { padding: 112px var(--px); background: #111111; }
+.reference-page.portfolio-detail-page .service-detail-more { padding: 112px var(--px); border-top: 1px solid rgba(255, 187, 110, 0.14); background: #111111; }
 .reference-page.portfolio-detail-page .service-more-heading { max-width: 1280px; margin: 0 auto 24px; }
 .reference-page.portfolio-detail-page .service-more-heading .np-section-tag { color: #FFFFFF; }
 .reference-page.portfolio-detail-page .service-more-heading h2 { color: #FFFFFF; font-size: clamp(1.5rem,3vw,2.1rem); }
